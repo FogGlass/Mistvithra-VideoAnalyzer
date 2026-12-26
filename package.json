@@ -1,0 +1,34 @@
+{
+  "name": "video-analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Video Analyzer — Windows 11 x64 packet-level video bitrate, packet, GOP and frame analyzer built with Tauri 2, Rust, React and Apache ECharts.",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "tokens:build": "node packages/design-tokens/scripts/build.mjs",
+    "tokens:verify": "node packages/design-tokens/scripts/verify.mjs",
+    "dev": "vite --host 127.0.0.1 --port 1420",
+    "build": "pnpm run tokens:build && tsc --noEmit -p tsconfig.json && vite build",
+    "test:web": "node --experimental-strip-types --test tests/web/*.test.ts",
+    "test:rust": "node scripts/with-msvc-env.mjs cargo test -p va-core",
+    "build:windows": "node scripts/build-windows.mjs",
+    "verify": "node scripts/verify-all.mjs"
+  },
+  "dependencies": {
+    "@video-analyzer/design-tokens": "workspace:*",
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-dialog": "^2.0.0",
+    "echarts": "6.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0"
+  }
+}

@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Maintenance window capabilities: core APIs and user-initiated file/folder dialogs.","local":true,"windows":["main"],"permissions":["core:default","dialog:allow-open","dialog:allow-save"]}}

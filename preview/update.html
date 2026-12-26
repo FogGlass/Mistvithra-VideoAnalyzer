@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>更新与修复视觉预览 — Video Analyzer</title>
+  <link rel="stylesheet" href="./vendor/tokens.css" />
+  <link rel="stylesheet" href="./vendor/components.css" />
+  <link rel="stylesheet" href="./installer.css" />
+</head>
+<body class="inst-page" data-scene="update">
+  <div class="preview-harness-bar">
+    <div class="harness-left">
+      <span class="harness-label">预览控制外壳（非软件界面）· 纯 UI 演示，零磁盘写入</span>
+      <div class="va-segmented" id="harness-scenes"></div>
+    </div>
+    <div class="harness-right">
+      <div class="va-segmented" aria-label="主题切换">
+        <button class="va-segmented__item" type="button" data-inst-theme="dark" aria-pressed="true">深色</button>
+        <button class="va-segmented__item" type="button" data-inst-theme="light" aria-pressed="false">浅色</button>
+        <button class="va-segmented__item" type="button" data-inst-theme="system" aria-pressed="false">系统</button>
+      </div>
+      <a class="harness-link" href="./index.html">首屏</a>
+      <a class="harness-link" href="./install.html">安装</a>
+      <a class="harness-link" href="./uninstall.html">卸载</a>
+      <a class="harness-link" href="./tokens.html">Tokens</a>
+    </div>
+  </div>
+
+  <div class="inst-stage">
+    <div class="inst-window" id="inst-window">
+      <div class="inst-titlebar">
+        <span class="inst-titlebar-icon" id="title-ico"></span>
+        <span id="title-text">Video Analyzer 更新程序</span>
+        <span class="inst-titlebar-tag">自定义 Tauri GUI 维护器</span>
+        <div class="inst-titlebar-right">
+          <button class="win-ctrl" id="inst-theme-btn" type="button" title="切换深/浅/系统主题" aria-label="切换主题"></button>
+          <button class="win-ctrl win-ctrl--close" id="inst-close-btn" type="button" title="关闭预览" aria-label="关闭"></button>
+        </div>
+      </div>
+      <div class="inst-main">
+        <aside class="inst-sidebar">
+          <div class="inst-brand"><div class="inst-brand-name">Video Analyzer</div><div class="inst-brand-ver va-mono">维护程序 · 独立 GUI</div></div>
+          <div class="inst-steps" id="inst-steps"></div>
+          <div class="inst-sidebar-foot" id="inst-sidebar-foot"></div>
+        </aside>
+        <div class="inst-body-col">
+          <div class="inst-content va-scroll" id="inst-body"></div>
+          <div class="inst-footer" id="inst-footer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="va-toast" id="toast" hidden role="status"></div>
+
+  <script src="./vendor/tokens.js"></script>
+  <script src="./icons.js"></script>
+  <script src="./ui-kit.js"></script>
+  <script src="./installer-shell.js"></script>
+  <script src="./scene-update.js"></script>
+</body>
+</html>

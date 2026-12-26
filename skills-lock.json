@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "stringers": {
+      "commit": "b15986ec3b17fd6ddfb86b3cffe04e9b63d9439d",
+      "computedHash": "d32e32532e189096e1077d08107d7be45451891052b7321c0bff0179b05382d7",
+      "installMode": "copy",
+      "skillPath": "skills/stringers/SKILL.md",
+      "source": "komako-workshop/stringers",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

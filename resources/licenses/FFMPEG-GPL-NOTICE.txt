@@ -1,0 +1,87 @@
+================================================================================
+Video Analyzer — FFmpeg 独立运行环境许可证与源码获取说明（GPLv3 履约声明）
+================================================================================
+
+一、Video Analyzer 与 FFmpeg 的关系（未静态链接、独立未修改进程调用）
+--------------------------------------------------------------------------------
+1. Video Analyzer 主程序与维护程序自身的源代码按 MIT 许可证授权。
+2. 本软件【不】静态链接、动态链接或以库形式嵌入 libavcodec / libavformat / libavfilter
+   等任何 FFmpeg 库到 VideoAnalyzer.exe 或 VideoAnalyzer-Maintenance.exe 中。
+3. 本软件仅在运行时通过操作系统标准进程接口（CreateProcess，经 Tokio/标准库 Command，
+   CREATE_NO_WINDOW 隐藏控制台窗口）启动软件私有数据目录中独立的、未经修改的官方
+   预编译命令行可执行文件：
+     - ffmpeg.exe
+     - ffprobe.exe
+   与这些独立可执行程序之间仅通过命令行参数、标准输入/输出管道（compact 文本 / JSON）
+   进行进程间通信。这属于独立的聚合（mere aggregation）/ 独立进程调用，不会使 Video
+   Analyzer 主程序整体受 GPL 许可证传染；FFmpeg 二进制本身继续按其原始 GPLv3 许可证分发。
+
+二、FFmpeg 二进制来源与完整性核验（不写死版本号，不写死第三方下载站）
+--------------------------------------------------------------------------------
+- 官方入口：https://ffmpeg.org/download.html
+  指向 Windows 推荐构建方 gyan.dev：
+  https://www.gyan.dev/ffmpeg/builds/
+- 选择的构建类型：Release Full Static（ffmpeg-release-full.7z）
+  * 严格排除 Essentials（功能裁剪版）；
+  * 严格排除 Full Shared（动态库版，非 full.7z）；
+  * 严格排除 git/master 开发快照（git-*.7z）；
+  * 域名白名单仅允许 https://www.gyan.dev（重定向同样限制在该官方域内，最多 4 次）。
+- 发布页许可证声明核验：程序下载前会从官方发布页纯文本中提取并确认
+  "static and licensed as GPLv3" 声明，确认其为 GPLv3 静态构建。
+- SHA256 核验：哈希值实时解析自官方发布页提供的同名 .sha256 文件（或对应校验链接），
+  归档 SHA256 未通过前，类型系统与执行流均禁止进入解压，也不会执行其中任何文件。
+- 每次运行前复核：version.json 记录 ffmpeg.exe 与 ffprobe.exe 的 SHA256，
+  每次分析前重新计算两个二进制完整 SHA256，防止本地二进制被篡改。
+
+三、本机安装后的目录结构（软件私有，不修改系统 PATH，不触碰用户已有 FFmpeg）
+--------------------------------------------------------------------------------
+<安装目录>/data/ffmpeg/
+├── bin/
+│   ├── ffmpeg.exe        （SHA256 已核验并通过真实解码自检）
+│   ├── ffprobe.exe       （SHA256 已核验并通过 JSON 流探测自检）
+│   └── ffplay.exe        （官方包内附带组件）
+├── licenses/
+│   ├── LICENSE           （官方归档原样附带的 GNU GENERAL PUBLIC LICENSE v3 全文）
+│   └── README.txt        （官方归档原样附带的构建参数、外部库列表与组件说明）
+├── version.json          （精确版本号、来源 URL、官方 SHA256、对应源码 commit URL、
+│                           完整 configure 参数、二进制 SHA256、安装时间）
+├── downloads/            （下载中的 .part 断点续传缓存，SHA256 通过前不会执行）
+└── staging/              （解压与自检暂存区，自检通过后才原子切换为正式 bin）
+
+四、对应源代码（Corresponding Source）获取方式
+--------------------------------------------------------------------------------
+FFmpeg 官方 Windows 构建方 gyan.dev 明确在其归档 README.txt 中给出了对应源码 commit。
+每次成功安装后，本机实际的源码 commit URL、上游发布页 URL 与归档 SHA256 均写入：
+  <安装目录>/data/ffmpeg/version.json  的 release.sourceCommitUrl / release.sourcePageUrl /
+  release.upstreamReleasesUrl 字段。
+用户可直接用浏览器打开 version.json 中记录的 sourceCommitUrl 获取与该二进制逐字节对应的
+完整 FFmpeg C 源代码（GPLv3 第 6 条书面要约等效的网络源码提供方式）。
+
+本项目开发期实测安装样本（说明记录格式用，运行时不写死此版本）：
+  版本:            9.1-full_build-www.gyan.dev
+  归档:            https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-full.7z
+  归档 SHA256:     1a86f2c8b51b4990ae9a0b0f8bd4f345f5c79389d293ac3fda128a58ec507b16
+  官方发布页:      https://www.gyan.dev/ffmpeg/builds/
+  对应源码 commit: https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+  FFmpeg 源码发布: https://ffmpeg.org/releases/
+  许可证:          GNU General Public License v3（归档 LICENSE 全文同时随附于
+                   resources/licenses/GPL-3.0.txt 与 data/ffmpeg/licenses/LICENSE）
+
+五、GPL / LGPL 第三方组件声明
+--------------------------------------------------------------------------------
+该 Release Full Static 构建由官方构建页明确声明为 GPLv3 许可，编译参数包含
+--enable-gpl --enable-version3 --enable-static，并静态链接了 x264、x265、libxvid、
+lame、libopencore-amrnb/wb 等 GPL 系或 GPL 兼容组件，同时包含 dav1d、libvpx、libaom、
+libopus、libvorbis、libtheora、freetype、harfbuzz 等 BSD / MIT / Apache 等许可证组件。
+各第三方组件的完整版权与许可证条款请查阅：
+  1) FFmpeg 官方对应源码树中的 LICENSE.md、COPYING.GPLv3、COPYING.LGPLv2.1、COPYING.LGPLv3
+     与各外部库目录下的 COPYING / LICENSE 文件（上方对应源码 URL 可直接获取）；
+  2) 本地 data/ffmpeg/licenses/README.txt 中的完整配置参数与外部库清单。
+如需向第三方再分发本软件安装包，请一并提供本声明、GPL-3.0 全文及访问上述对应源码 URL 的
+说明；请勿移除或替换 FFmpeg 二进制后仍沿用其原始版权声明。
+
+六、更新与卸载
+--------------------------------------------------------------------------------
+- FFmpeg 更新与主程序更新完全解耦，由用户在软件内显式触发，绝不捆绑进主程序进度条。
+- 卸载时 FFmpeg 运行环境（data/ffmpeg）默认保留；只有用户显式勾选并在二次确认框输入
+  DELETE 后才会删除，且删除动作由后端再次独立校验。

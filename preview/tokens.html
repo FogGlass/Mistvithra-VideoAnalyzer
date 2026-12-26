@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Analyzer — Design Tokens 与共享组件样张</title>
+  <link rel="stylesheet" href="./vendor/tokens.css" />
+  <link rel="stylesheet" href="./vendor/components.css" />
+  <link rel="stylesheet" href="./tokens-page.css" />
+</head>
+<body class="spec-body">
+  <header class="spec-topbar">
+    <a class="va-btn va-btn-ghost va-btn-sm" href="./index.html" id="back-link">返回首屏预览</a>
+    <span class="spec-topbar-title">Design Tokens 与共享组件样张 · flight-deck 基底</span>
+    <div class="va-segmented" id="spec-theme-seg">
+      <button class="va-segmented__item" type="button" data-theme-val="dark" aria-pressed="true">深色</button>
+      <button class="va-segmented__item" type="button" data-theme-val="light" aria-pressed="false">浅色</button>
+    </div>
+  </header>
+
+  <main class="spec-main">
+    <section class="spec-hero">
+      <h1>一套 Token，贯穿主程序、安装、更新、修复与卸载</h1>
+      <p>数据源 <code class="va-mono">packages/design-tokens/tokens.json</code> 自动生成 CSS Variables 与 TypeScript Tokens。下方所有按钮、输入框、徽标、表格和安装/卸载组件都来自同一个 <code class="va-mono">components.css</code>。</p>
+      <div class="spec-badges">
+        <span class="va-badge va-badge--ok">自动测试通过</span>
+        <span class="va-badge va-badge--accent">深/浅键树一致</span>
+        <span class="va-badge">文字对比度 ≥ 4.5:1</span>
+        <span class="va-badge">曲线与控件边界 ≥ 3:1</span>
+        <span class="va-badge">安装/卸载 Token 零硬编码颜色或 px</span>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="spec-sec-head"><h2>1. 主题色与表面层级</h2><span class="va-subtle" id="palette-theme-note">当前：深色（默认优先）</span></div>
+      <div class="swatch-grid" id="swatch-grid"></div>
+    </section>
+
+    <section class="spec-section">
+      <div class="spec-sec-head"><h2>2. 图表颜色与线型编码</h2><span class="va-subtle">实心视频线 + 虚线音频线 + 中性合计线，避免仅靠颜色区分</span></div>
+      <div class="chart-spec-row">
+        <div class="chart-legend-demo">
+          <div class="legend-line"><span class="demo-line demo-line--video"></span><span>视频流码率（2px 实线 · Mbps 主轴）</span><code class="va-mono" id="hex-video"></code></div>
+          <div class="legend-line"><span class="demo-line demo-line--audio"></span><span>音频流码率（虚线 [4,3] · 独立 kbps 泳道）</span><code class="va-mono" id="hex-audio"></code></div>
+          <div class="legend-line"><span class="demo-line demo-line--total"></span><span>视音频合计（1.75px 中性实线 · 不含封装）</span><code class="va-mono" id="hex-total"></code></div>
+          <div class="legend-line"><span class="demo-diamond"></span><span>显著峰值标记（最多标当前视窗 Top 3–4，避让重叠）</span><code class="va-mono" id="hex-peak"></code></div>
+        </div>
+        <svg class="chart-sample-svg" viewBox="0 0 520 150" role="img" aria-label="曲线视觉样例">
+          <defs>
+            <pattern id="gap-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" id="hatch-line" stroke-width="1.4" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="520" height="150" id="chart-sample-bg" />
+          <g id="grid-lines"></g>
+          <rect x="360" y="20" width="34" height="105" fill="url(#gap-hatch)" id="gap-rect" />
+          <rect x="118" y="20" width="110" height="105" id="sel-rect" />
+          <polyline id="demo-video-poly" fill="none" points="" />
+          <polyline id="demo-total-poly" fill="none" points="" />
+          <line x1="0" y1="124" x2="520" y2="124" id="demo-audio-line" stroke-dasharray="4 3" />
+        </svg>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="spec-sec-head"><h2>3. 字体、字号、字重与数字</h2><span class="va-subtle">中文零宽字距 · 等宽数字右对齐 · 禁用 800 粗黑标题</span></div>
+      <div id="type-scale"></div>
+    </section>
+
+    <section class="spec-section">
+      <div class="spec-sec-head"><h2>4. 间距与圆角阶梯</h2><span class="va-subtle">4px 网格 · full 圆角只给状态圆点</span></div>
+      <div class="space-radius-wrap" id="space-radius-wrap"></div>
+    </section>
+
+    <section class="spec-section">
+      <div class="spec-sec-head"><h2>5. 按钮与输入控件</h2><span class="va-subtle">中性反转主按钮，避免浅紫底白字低对比</span></div>
+      <div class="component-row">
+        <button class="va-btn va-btn-primary" type="button">主按钮（打开视频）</button>
+        <button class="va-btn" type="button">次按钮（浏览…）</button>
+        <button class="va-btn va-btn-ghost" type="button">幽灵按钮</button>
+        <button class="va-btn va-btn-danger-outline" type="button">危险描边</button>
+        <button class="va-btn va-btn-danger" type="button">不可逆确认</button>
+        <button class="va-btn" type="button" disabled>禁用按钮</button>
+      </div>
+      <div class="component-row">
+        <button class="va-btn va-btn-sm" type="button">小号 26px</button>
+        <button class="va-btn" type="button">常规 30px</button>
+        <button class="va-btn va-btn-lg" type="button">大号 34px</button>
+        <span class="va-dot va-dot--ok" title="状态圆点"></span>
+        <span class="va-subtle">状态点使用 full 圆角，其余控件最大 6px 圆角</span>
+      </div>
+      <div class="field-grid">
+        <div class="va-field"><label class="va-field__label" for="demo-in-1">常规输入框</label><input class="va-input" id="demo-in-1" value="E:\Workbuddy Projects\.sandbox\VideoAnalyzer" /><span class="va-field__hint">1px border-input 对背景 ≥3:1，DPI 缩放清晰</span></div>
+        <div class="va-field"><label class="va-field__label" for="demo-in-2">错误态输入框（带文字说明）</label><input class="va-input" id="demo-in-2" aria-invalid="true" value="C:\不存在的受保护目录" /><span class="va-field__error">磁盘剩余空间不足或路径不可写，请更换目录。</span></div>
+        <div class="va-field"><label class="va-field__label" for="demo-sel-1">下拉选择</label><select class="va-input" id="demo-sel-1"><option>1 s（逐秒桶均值）</option><option>0.5 s</option><option>0.1 s</option></select><span class="va-field__hint">原生 select + color-scheme 自动匹配深浅主题</span></div>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="spec-sec-head"><h2>6. 分段控件、徽标、状态与进度</h2><span class="va-subtle">淡底状态徽标对比度同样 ≥4.5:1</span></div>
+      <div class="component-row">
+        <div class="va-segmented"><button class="va-segmented__item" aria-pressed="true">PTS</button><button class="va-segmented__item" aria-pressed="false">DTS</button></div>
+        <span class="va-badge">默认徽标</span>
+        <span class="va-badge va-badge--accent">选中 / 区间</span>
+        <span class="va-badge va-badge--ok">SHA256 通过</span>
+        <span class="va-badge va-badge--caution">时间戳回退</span>
+        <span class="va-badge va-badge--alert">校验失败</span>
+        <span class="va-badge va-badge--info">后台索引中</span>
+      </div>
+      <div class="progress-demo-grid">
+        <div><div class="prog-label"><span>确定进度（软件安装 68%）</span><code class="va-mono">68%</code></div><div class="va-progress"><div class="va-progress__bar" style="width:68%"></div></div></div>
+        <div><div class="prog-label"><span>SHA256 校验中（不定态，不假写百分比）</span></div><div class="va-progress is-indeterminate"><div class="va-progress__bar"></div></div></div>
+        <div><div class="prog-label"><span>成功完成</span></div><div class="va-progress is-ok"><div class="va-progress__bar" style="width:100%"></div></div></div>
+        <div><div class="prog-label"><span>失败终止（禁止继续解压）</span></div><div class="va-progress is-error"><div class="va-progress__bar" style="width:54%"></div></div></div>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="spec-sec-head"><h2>7. 菜单、表格、弹窗与 Tooltip</h2><span class="va-subtle">工作区无投影 · 浮层统一 popover/modal 阴影</span></div>
+      <div class="floating-grid">
+        <div class="va-menu">
+          <button class="va-menu__item" type="button"><span>打开视频…</span><span class="va-menu__shortcut">Ctrl+O</span></button>
+          <button class="va-menu__item" type="button"><span>重新加载</span><span class="va-menu__shortcut">F5</span></button>
+          <div class="va-menu__sep"></div>
+          <button class="va-menu__item is-active" type="button"><span>导出当前区间 CSV…</span><span class="va-menu__shortcut">Ctrl+E</span></button>
+          <button class="va-menu__item" type="button" disabled><span>帧级扫描（真实文件未打开）</span><span class="va-menu__shortcut">不可用</span></button>
+        </div>
+
+        <div class="va-tooltip-surface tt-demo">
+          <div class="tt-demo-head"><span>01:12.000 – 01:13.000</span><span class="va-subtle">1s 桶均值</span></div>
+          <div class="tt-demo-row"><span class="va-muted">视频码率</span><code class="va-mono">24.82 Mbps</code></div>
+          <div class="tt-demo-row"><span class="va-muted">音频码率</span><code class="va-mono">128.1 kbps</code></div>
+          <div class="tt-demo-row"><span class="va-muted">合计码率</span><code class="va-mono">24.95 Mbps</code></div>
+          <div class="tt-demo-foot va-subtle">关键帧包 K ×1 · P/B 未展开</div>
+        </div>
+
+        <div class="inline-modal">
+          <div class="va-modal__header"><h3 class="va-modal__title">内嵌弹窗骨架样例</h3><span class="va-badge">520px 基准</span></div>
+          <div class="va-modal__body">头部 48px、正文 20px 内边距、底部 52px 操作栏；正文用分隔行而不是嵌套卡片。</div>
+          <div class="va-modal__footer"><button class="va-btn" type="button">取消</button><button class="va-btn va-btn-primary" type="button">确认</button></div>
+        </div>
+      </div>
+
+      <table class="va-table spec-table">
+        <thead><tr><th>时间点</th><th>关键帧标记</th><th class="num">视频码率</th><th class="num">音频码率</th><th class="num">包字节</th></tr></thead>
+        <tbody>
+          <tr><td class="va-mono">01:12.000</td><td>普通桶</td><td class="num va-mono">12.40 Mbps</td><td class="num va-mono">128.1 kbps</td><td class="num va-mono">1.56 MB</td></tr>
+          <tr class="is-selected"><td class="va-mono">01:13.000</td><td><span class="va-badge va-badge--accent">关键帧 K</span></td><td class="num va-mono">28.64 Mbps</td><td class="num va-mono">127.9 kbps</td><td class="num va-mono">3.60 MB</td></tr>
+          <tr><td class="va-mono">01:14.000</td><td>普通桶</td><td class="num va-mono">11.92 Mbps</td><td class="num va-mono">128.0 kbps</td><td class="num va-mono">1.51 MB</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="spec-section">
+      <div class="spec-sec-head"><h2>8. 主程序 ↔ 安装 / 卸载 Token 实时同步证明</h2><span class="va-subtle">点击按钮临时修改根作用域 --va-color-accent，观察下方两处同步变化</span></div>
+      <div class="component-row">
+        <button class="va-btn" type="button" id="btn-token-sync-demo">演示：修改主色 Token</button>
+        <button class="va-btn va-btn-ghost" type="button" id="btn-token-sync-reset" disabled>恢复默认 Token</button>
+        <span class="va-subtle" id="token-sync-note">同步对象：主程序选中态 + 安装器步骤左条 + 卸载器进度/提示引用</span>
+      </div>
+      <div class="sync-proof-grid">
+        <div class="proof-col">
+          <div class="proof-title">主程序组件（读取共享 Token）</div>
+          <div class="proof-accent-row"><span class="proof-accent-bar"></span><span>主程序选中项</span><span class="va-badge va-badge--accent">已同步</span></div>
+          <div class="va-progress"><div class="va-progress__bar" style="width:56%"></div></div>
+        </div>
+        <div class="proof-col">
+          <div class="proof-title">安装 / 卸载器组件（只引用 installer.* → $color.*）</div>
+          <div class="inst-step-mock"><span class="inst-step-bar"></span><span>安装步骤 / 卸载确认焦点项</span></div>
+          <div class="inst-danger-mock"><button class="va-btn va-btn-danger" type="button">永久删除（危险按钮引用同一 Token）</button></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="spec-footer va-subtle">
+      相关页面：<a href="./index.html">首屏工作台</a> · <a href="./install.html">安装程序</a> · <a href="./update.html">更新与修复</a> · <a href="./uninstall.html">卸载程序</a> · 规范文档 <code class="va-mono">design/DESIGN-SPEC.md</code>
+    </footer>
+  </main>
+  <script src="./vendor/tokens.js"></script>
+  <script src="./icons.js"></script>
+  <script src="./tokens-page.js"></script>
+</body>
+</html>

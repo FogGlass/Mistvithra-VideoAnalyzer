@@ -1,0 +1,20 @@
+{
+  "name": "@video-analyzer/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Single-source design tokens shared by Video Analyzer, its installer, updater, repair tool, uninstaller and FFmpeg manager.",
+  "type": "module",
+  "exports": {
+    "./tokens.json": "./tokens.json",
+    "./tokens.css": "./dist/tokens.css",
+    "./components.css": "./components.css",
+    "./tokens.ts": "./dist/tokens.ts",
+    "./tokens": "./dist/tokens.ts",
+    "./tokens.js": "./dist/tokens.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "test": "node scripts/verify.mjs"
+  }
+}

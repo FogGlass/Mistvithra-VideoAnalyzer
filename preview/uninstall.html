@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>卸载程序视觉预览 — Video Analyzer</title>
+  <link rel="stylesheet" href="./vendor/tokens.css" />
+  <link rel="stylesheet" href="./vendor/components.css" />
+  <link rel="stylesheet" href="./installer.css" />
+</head>
+<body class="inst-page" data-scene="uninstall">
+  <div class="preview-harness-bar">
+    <div class="harness-left">
+      <span class="harness-label">预览控制外壳（非软件界面）· 纯 UI 演示，绝不删除文件</span>
+      <div class="va-segmented" id="harness-scenes"></div>
+    </div>
+    <div class="harness-right">
+      <div class="va-segmented" aria-label="主题切换">
+        <button class="va-segmented__item" type="button" data-inst-theme="dark" aria-pressed="true">深色</button>
+        <button class="va-segmented__item" type="button" data-inst-theme="light" aria-pressed="false">浅色</button>
+        <button class="va-segmented__item" type="button" data-inst-theme="system" aria-pressed="false">系统</button>
+      </div>
+      <a class="harness-link" href="./index.html">首屏</a>
+      <a class="harness-link" href="./install.html">安装</a>
+      <a class="harness-link" href="./update.html">更新/修复</a>
+      <a class="harness-link" href="./tokens.html">Tokens</a>
+    </div>
+  </div>
+
+  <div class="inst-stage">
+    <div class="inst-window" id="inst-window">
+      <div class="inst-titlebar">
+        <span class="inst-titlebar-icon" id="title-ico"></span>
+        <span id="title-text">卸载 Video Analyzer</span>
+        <span class="inst-titlebar-tag">默认保留个人数据</span>
+        <div class="inst-titlebar-right">
+          <button class="win-ctrl" id="inst-theme-btn" type="button" title="切换深/浅/系统主题" aria-label="切换主题"></button>
+          <button class="win-ctrl win-ctrl--close" id="inst-close-btn" type="button" title="关闭预览" aria-label="关闭"></button>
+        </div>
+      </div>
+      <div class="inst-main">
+        <aside class="inst-sidebar">
+          <div class="inst-brand"><div class="inst-brand-name">Video Analyzer</div><div class="inst-brand-ver va-mono">卸载程序 · 独立 GUI</div></div>
+          <div class="inst-steps" id="inst-steps"></div>
+          <div class="inst-sidebar-foot" id="inst-sidebar-foot"></div>
+        </aside>
+        <div class="inst-body-col">
+          <div class="inst-content va-scroll" id="inst-body"></div>
+          <div class="inst-footer" id="inst-footer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="va-modal-backdrop" id="modal-uninstall-confirm" hidden>
+    <div class="va-modal" role="dialog" aria-modal="true" aria-labelledby="u-confirm-title">
+      <div class="va-modal__header">
+        <h2 class="va-modal__title" id="u-confirm-title">确认永久删除所选数据？</h2>
+        <span class="va-badge va-badge--alert">不可恢复</span>
+      </div>
+      <div class="va-modal__body">
+        <p class="modal-note" id="uninstall-confirm-sub" style="margin-top:0"></p>
+        <div class="confirm-path-list va-scroll" id="uninstall-confirm-paths"></div>
+        <div class="va-field" style="margin-top:12px">
+          <label class="va-field__label" for="confirm-delete-input">请输入 <strong class="va-mono">DELETE</strong> 以确认删除范围</label>
+          <input class="va-input va-mono" id="confirm-delete-input" autocomplete="off" placeholder="输入 DELETE" />
+          <span class="va-field__hint">输入完全匹配（区分大小写）后，“永久删除”按钮才会解锁。</span>
+        </div>
+      </div>
+      <div class="va-modal__footer">
+        <button class="va-btn" type="button" data-close-modal data-autofocus>取消（保留数据）</button>
+        <button class="va-btn va-btn-danger" type="button" id="btn-confirm-delete" disabled>永久删除所选数据</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="va-toast" id="toast" hidden role="status"></div>
+
+  <script src="./vendor/tokens.js"></script>
+  <script src="./icons.js"></script>
+  <script src="./ui-kit.js"></script>
+  <script src="./installer-shell.js"></script>
+  <script src="./scene-uninstall.js"></script>
+</body>
+</html>

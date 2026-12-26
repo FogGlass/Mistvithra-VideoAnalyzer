@@ -1,0 +1,27 @@
+[package]
+name = "video-analyzer-maintenance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "video_analyzer_maintenance_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "VideoAnalyzer-Maintenance"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+va-core = { path = "../crates/va-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+fs2 = "0.4"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security", "Win32_System_IO", "Win32_Storage_FileSystem", "Win32_UI_Shell", "Win32_System_Com"] }

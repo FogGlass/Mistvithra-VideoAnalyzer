@@ -1,0 +1,80 @@
+================================================================================
+Video Analyzer — 第三方组件与许可证声明 (Third-Party Notices)
+================================================================================
+
+本软件（Video Analyzer 主程序及 Video Analyzer 维护程序）自身代码采用 MIT 许可证。
+以下为运行时或构建过程中使用/依赖的主要第三方组件及其许可证说明。
+对应许可证全文原件同时随附在 resources/licenses/ 目录中。
+
+--------------------------------------------------------------------------------
+1. FFmpeg / FFprobe（独立外部进程调用，未链接入库）
+--------------------------------------------------------------------------------
+- 用途：容器与编码信息探测（ffprobe -show_format -show_streams）、数据包时间戳与
+  大小读取（ffprobe -show_packets）、帧类型与 GOP 读取（ffprobe -show_frames）。
+- 版本与来源：运行时动态解析 gyan.dev 官方 Release Full Static 构建
+  （https://www.gyan.dev/ffmpeg/builds/，入口 https://ffmpeg.org/download.html）。
+- 许可证：GNU General Public License v3（GPL-3.0，含 --enable-gpl 组件）。
+- 版权声明：Copyright (c) 2000-2026 the FFmpeg developers（版本对应年份以实际 -version
+  输出与 version.json 为准）。
+- 源码对应获取信息：见随附 resources/licenses/FFMPEG-GPL-NOTICE.txt，以及每次安装后写入
+  <数据目录>/ffmpeg/version.json 中的 sourceCommitUrl（精确源码 commit 链接）与
+  上游发布地址；GPL-3.0 全文见 resources/licenses/GPL-3.0.txt。
+- 关系说明：Video Analyzer 不静态或动态链接 FFmpeg 库，仅以独立进程方式执行未修改的
+  ffmpeg.exe 与 ffprobe.exe。
+
+--------------------------------------------------------------------------------
+2. Apache ECharts 6.1.0（前端图表渲染引擎）
+--------------------------------------------------------------------------------
+- 版权：Copyright 2017-2026 The Apache Software Foundation (Apache ECharts contributors)
+- 许可证：Apache License, Version 2.0（全文见 resources/licenses/ECharts-Apache-2.0.txt）
+- 项目地址：https://echarts.apache.org/  https://github.com/apache/echarts
+- 修改说明：按原样通过 npm 依赖引入，未修改其源码。
+
+--------------------------------------------------------------------------------
+3. React 与 React DOM（前端 UI 框架）
+--------------------------------------------------------------------------------
+- 版权：Copyright (c) Meta Platforms, Inc. and affiliates.
+- 许可证：MIT License（全文见 resources/licenses/React-MIT.txt）
+- 项目地址：https://react.dev/
+
+--------------------------------------------------------------------------------
+4. Tauri 2（桌面应用框架与 IPC 桥）
+--------------------------------------------------------------------------------
+- 版权：Copyright (c) Tauri Programme within The Commons Conservancy
+- 许可证：MIT License 或 Apache License 2.0（双许可，由用户选择）
+- 项目地址：https://tauri.app/  https://github.com/tauri-apps/tauri
+- 插件 tauri-plugin-dialog：同样遵循 MIT / Apache-2.0 双许可。
+
+--------------------------------------------------------------------------------
+5. Rust 生态依赖（仅在工作区 Cargo.lock 范围内编译进二进制）
+--------------------------------------------------------------------------------
+主要直接依赖及其许可证（所有 crate 均通过 crates.io 官方源分发，保留各自原始许可声明）：
+  - tokio / tokio-util / futures-util ......... MIT
+  - serde / serde_json ........................ MIT / Apache-2.0 双许可
+  - reqwest / url ............................. MIT / Apache-2.0 双许可
+  - thiserror / hex / sha2 / regex ............. MIT / Apache-2.0 双许可
+  - zip / sevenz-rust / lzma-rust / flate2 .... MIT 或 Apache-2.0（见各 crate 原始声明）
+  - minisign-verify ........................... MIT
+  - winreg / windows (windows-rs) ............. MIT / Apache-2.0 双许可
+  - fs2 ....................................... MIT / Apache-2.0 双许可
+完整依赖清单与许可证可通过 `cargo metadata --format-version 1` 导出核查；二进制未修改这些
+crate 的原始版权声明，构建产物中保留 Rust 标准库与依赖库要求保留的许可信息。
+
+--------------------------------------------------------------------------------
+6. Stringers（仅设计阶段使用的设计方法学与 Token 工具链参考）
+--------------------------------------------------------------------------------
+- 项目地址：https://github.com/komako-workshop/stringers
+- 用途：第一阶段风格分析与第二阶段极简现代设计方向（flight-deck）及 Design Tokens 方法参考。
+- 本软件运行时不包含 Stringers 代码；视觉数值由本仓库 DESIGN.md 的 Windows overrides
+  与 packages/design-tokens/tokens.json 独立生成并做 WCAG 对比度与零硬编码测试。
+
+--------------------------------------------------------------------------------
+7. 图标与字体
+--------------------------------------------------------------------------------
+- 应用图标（src-tauri/icons/icon.ico、installer-app/icons/icon.ico）：由本仓库
+  scripts/generate-icon.mjs 程序化原创生成，遵循本项目 MIT 许可证。
+- 字体：本软件不捆绑任何专有字体文件。默认使用 Windows 系统自带字体
+  （Segoe UI Variable Text、Microsoft YaHei UI、Cascadia Mono），其许可证归 Microsoft 所有。
+  用户通过“字体替换”导入的第三方字体文件仅保存在用户本地软件数据目录 data/fonts/library
+  内供本机当前用户通过 CSS FontFace 加载渲染，软件不会替用户再分发这些字体文件；
+  请用户自行确保所导入字体的使用许可合法有效。

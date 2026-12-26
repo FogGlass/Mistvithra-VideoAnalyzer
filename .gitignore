@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-release/
+target/
+.cache/
+.tmp/
+.tools/
+.cargo-home/
+.sandbox/
+*.local
+src-tauri/target/
+installer-app/target/
+
+# Workspace-local agent memory and third-party skill copies (never push local notes or vendored skills)
+.workbuddy/
+.agents/
+*.miora

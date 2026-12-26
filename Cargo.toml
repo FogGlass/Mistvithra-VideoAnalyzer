@@ -1,0 +1,27 @@
+[workspace]
+members = ["crates/va-core", "src-tauri", "installer-app"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+# LZMA / 7z decompression in pure Rust is unusably slow at opt-level 0 during dev/test builds.
+# Optimize ONLY these small codec crates in dev so developers get fast FFmpeg installation too.
+[profile.dev.package.lzma-rust]
+opt-level = 3
+
+[profile.dev.package.sevenz-rust]
+opt-level = 3
+
+[profile.dev.package.crc32fast]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 16
+panic = "unwind"
+strip = "debuginfo"

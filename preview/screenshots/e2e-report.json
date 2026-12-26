@@ -1,0 +1,84 @@
+{
+  "passed": 19,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Workbench boots offline with ECharts canvas and zero runtime errors",
+      "pass": true
+    },
+    {
+      "name": "Bucket-width switching conserves video bytes in UI state",
+      "pass": true
+    },
+    {
+      "name": "Series toggles & V/A/T keyboard shortcuts update curve visibility and audio lane",
+      "pass": true
+    },
+    {
+      "name": "Real mouse left-drag brush selects bucket-aligned interval and updates stats",
+      "pass": true
+    },
+    {
+      "name": "Hover tooltip shows bucket window, series values and honest P/B note",
+      "pass": true
+    },
+    {
+      "name": "Selection tooltip screenshot (clean composition)",
+      "pass": true
+    },
+    {
+      "name": "Wheel zoom enters local view; reset returns to global view",
+      "pass": true
+    },
+    {
+      "name": "Peak/jump/fluctuation inspector lists populate and clicking locates interval",
+      "pass": true
+    },
+    {
+      "name": "Async analysis progress can be cancelled and actually stops",
+      "pass": true
+    },
+    {
+      "name": "FFmpeg modal blocks extraction on SHA256 failure, runs in background when modal closes, supports cancel",
+      "pass": true
+    },
+    {
+      "name": "Real local video file selection shows only true name/size and suppresses sample curve",
+      "pass": true
+    },
+    {
+      "name": "Menus open/close with keyboard and Ctrl+O does not invoke browser file dialog",
+      "pass": true
+    },
+    {
+      "name": "Light theme at 1440x900 renders cleanly and has zero runtime errors",
+      "pass": true
+    },
+    {
+      "name": "Compact 1366x768 viewport keeps chart legible without page overflow",
+      "pass": true
+    },
+    {
+      "name": "GOP view enables keyframe markers and adjusted bucket width",
+      "pass": true
+    },
+    {
+      "name": "Tokens page renders swatches and proves live root-token sync into installer references",
+      "pass": true
+    },
+    {
+      "name": "Installer defaults use E sandbox path and separate software vs FFmpeg progress bands",
+      "pass": true
+    },
+    {
+      "name": "Updater & repair scenes preserve configs on failure and separate FFmpeg updates",
+      "pass": true
+    },
+    {
+      "name": "Uninstaller keeps protected data unchecked by default and enforces exact DELETE gate + safe focus",
+      "pass": true
+    }
+  ],
+  "screenshotsDir": "E:\\Workbuddy Projects\\preview\\screenshots",
+  "timestamp": "2026-12-25T17:25:50.150Z"
+}

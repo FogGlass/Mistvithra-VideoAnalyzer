@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Analyzer — 首屏设计预览（flight-deck · Windows 11）</title>
+  <link rel="stylesheet" href="./vendor/tokens.css" />
+  <link rel="stylesheet" href="./vendor/components.css" />
+  <link rel="stylesheet" href="./workbench.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Preview of Windows native title strip (Tauri runtime uses OS decorations). -->
+    <div class="win-titlebar">
+      <div class="win-brand" id="brand-slot"></div>
+      <div class="win-doc-title" id="win-doc-title">demo_4k60_hdr_bitrate_sample.mkv — 示意样本</div>
+      <div class="win-controls">
+        <button class="win-ctrl" id="win-min" type="button" title="最小化（原生窗口）" aria-label="最小化"></button>
+        <button class="win-ctrl" id="win-max" type="button" title="最大化 / 全屏预览" aria-label="最大化"></button>
+        <button class="win-ctrl win-ctrl--close" id="win-close" type="button" title="关闭（原生窗口）" aria-label="关闭"></button>
+      </div>
+    </div>
+
+    <div class="menubar" id="menubar">
+      <div class="menu-root" id="menu-root"></div>
+      <div class="menubar-right">
+        <span class="theme-indicator" id="theme-label">深色优先 · 已启用</span>
+        <button class="va-btn va-btn-ghost va-btn-sm" id="btn-theme" type="button" title="切换深色 / 浅色主题"></button>
+      </div>
+      <div class="va-menu menu-popup" id="menu-popup" hidden></div>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="分析工具栏">
+      <button class="va-btn va-btn-primary" id="btn-open" type="button" title="打开视频文件 (Ctrl+O)">打开视频</button>
+      <button class="va-btn va-btn-ghost va-icon-btn" id="btn-reload" type="button" title="重新加载 / 异步分析 (F5)" aria-label="重新加载"></button>
+      <div class="tb-sep"></div>
+      <div class="va-segmented" id="seg-basis" aria-label="时间基准">
+        <button class="va-segmented__item" type="button" data-basis="pts" aria-pressed="true">PTS</button>
+        <button class="va-segmented__item" type="button" data-basis="dts" aria-pressed="false">DTS</button>
+      </div>
+      <span class="tb-label">桶宽</span>
+      <select class="va-input tb-select va-num" id="sel-bucket" aria-label="采样桶宽">
+        <option value="0.1">0.1 s</option>
+        <option value="0.5">0.5 s</option>
+        <option value="1" selected>1 s</option>
+        <option value="2">2 s</option>
+        <option value="5">5 s</option>
+      </select>
+      <div class="tb-sep"></div>
+      <button class="series-toggle" type="button" id="toggle-video" data-series="video" aria-pressed="true" title="显示 / 隐藏视频码率曲线 (V)"><span class="line-swatch line-swatch--video"></span>视频</button>
+      <button class="series-toggle" type="button" id="toggle-audio" data-series="audio" aria-pressed="true" title="显示 / 隐藏音频码率泳道 (A)"><span class="line-swatch line-swatch--audio"></span>音频</button>
+      <button class="series-toggle" type="button" id="toggle-total" data-series="total" aria-pressed="false" title="显示 / 隐藏合计码率曲线 (T)"><span class="line-swatch line-swatch--total"></span>合计</button>
+      <div class="tb-sep"></div>
+      <button class="va-btn va-btn-ghost va-icon-btn" id="btn-zoom-in" type="button" title="放大时间轴" aria-label="放大"></button>
+      <button class="va-btn va-btn-ghost va-icon-btn" id="btn-zoom-out" type="button" title="缩小时间轴" aria-label="缩小"></button>
+      <button class="va-btn va-btn-sm" id="btn-reset-zoom" type="button" title="复位全片视图 (R)">全图</button>
+      <div class="tb-spacer"></div>
+      <span class="tb-label hide-compact">统计口径</span>
+      <select class="va-input tb-select tb-select-stat hide-compact" id="sel-stat" aria-label="统计口径">
+        <option value="video" selected>视频包码率</option>
+        <option value="total">视音频合计</option>
+      </select>
+      <button class="va-btn va-btn-sm" id="btn-export" type="button" title="预览并导出 CSV (Ctrl+E)">导出 CSV</button>
+    </div>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="主导航与最近文件">
+        <div class="side-scroll va-scroll">
+          <div class="side-section-label">分析视图</div>
+          <button class="side-nav-item is-active" type="button" data-view="bitrate">码率曲线</button>
+          <button class="side-nav-item" type="button" data-view="gop">关键帧与 GOP</button>
+          <button class="side-nav-item" type="button" data-view="packets">数据包统计</button>
+          <button class="side-nav-item" type="button" data-view="audio">音频概览</button>
+
+          <div class="side-section-label">
+            <span>最近打开（示意）</span>
+            <button class="side-mini-btn" type="button" id="btn-clear-recent">清空</button>
+          </div>
+          <div class="recent-list" id="recent-list"></div>
+        </div>
+
+        <button class="side-dropzone" type="button" id="btn-side-open">
+          <span class="drop-ico">拖放</span>
+          <span>拖入视频，或点击导入</span>
+        </button>
+
+        <button class="side-ffmpeg" type="button" id="btn-side-ffmpeg" title="管理独立 FFmpeg 运行环境">
+          <div class="sf-top">
+            <span class="va-dot va-dot--ok" id="side-ff-dot"></span>
+            <span>FFmpeg 环境</span>
+            <span class="va-badge va-badge--ok" id="side-ff-badge">就绪</span>
+          </div>
+          <div class="sf-sub" id="side-ff-sub">独立 Full Static · 界面状态示意</div>
+        </button>
+      </aside>
+
+      <main class="center-stage">
+        <div class="file-strip" aria-label="文件与容器摘要">
+          <div class="file-identity">
+            <span id="file-icon-slot"></span>
+            <span class="file-name" id="file-name">demo_4k60_hdr_bitrate_sample.mkv</span>
+            <span class="va-badge va-badge--caution" id="sample-badge">设计示意数据</span>
+          </div>
+          <span class="file-meta-item" id="meta-container">Matroska (.mkv)</span>
+          <span class="file-meta-item" id="meta-codec">HEVC Main 10</span>
+          <span class="file-meta-item" id="meta-resolution">3840×2160</span>
+          <span class="file-meta-item" id="meta-fps">59.94 fps VFR</span>
+          <span class="file-meta-item va-mono" id="meta-duration">10:00</span>
+          <span class="file-meta-item va-num" id="meta-video-avg" title="所选视频流数据包平均码率">视频均值 —</span>
+          <span class="file-meta-item va-num meta-optional" id="meta-audio-avg" title="所选音频流数据包平均码率">音频 —</span>
+          <span class="file-meta-item va-num file-meta-rate" id="meta-container-rate" title="文件字节 × 8 / 容器时长（含封装开销），不等于纯视频包码率">容器均值 —</span>
+        </div>
+
+        <div class="chart-head">
+          <div class="chart-head-left">
+            <h1 class="chart-title" id="chart-title">码率曲线</h1>
+            <span class="chart-subtitle" id="chart-subtitle">PTS 播放时间轴 · 1 s 桶均值 · 精确折线</span>
+          </div>
+          <div class="chart-head-right">
+            <span class="va-mono va-subtle" id="visible-range-label">可视 00:00.0 – 10:00.0 · 全局视图</span>
+            <span class="sel-pill va-mono" id="selection-pill" hidden></span>
+            <button class="va-btn va-btn-sm va-btn-ghost" id="btn-clear-selection" type="button" hidden>清除选区</button>
+          </div>
+        </div>
+
+        <div class="chart-area" id="chart-area">
+          <div class="lane-tags" aria-hidden="true">
+            <span class="lane-tag lane-tag--main">视频 · Mbps</span>
+            <span class="lane-tag lane-tag--audio">音频 · kbps</span>
+          </div>
+          <div class="chart-canvas-host" id="bitrate-chart" role="img" aria-label="交互式码率曲线图"></div>
+          <div class="empty-overlay" id="empty-overlay" hidden>
+            <div class="empty-inner">
+              <div class="empty-icon" id="empty-icon"></div>
+              <h2 class="empty-title" id="empty-title">选择视频文件开始分析</h2>
+              <p class="empty-desc" id="empty-desc">支持 MP4、MKV、MOV、WebM、AVI、TS、M4V。</p>
+              <div class="empty-actions">
+                <button class="va-btn va-btn-primary" id="btn-empty-open" type="button">选择视频文件</button>
+                <button class="va-btn" id="btn-back-sample" type="button" hidden>返回示意数据视图</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-strip" aria-label="码率统计信息">
+          <button class="stat-cell" type="button" id="stat-cell-avg" title="当前区间所选统计口径的平均码率（总字节 × 8 / 总时长）">
+            <div class="stat-label-row"><span id="stat-label-avg">全片平均码率（视频包）</span></div>
+            <div class="stat-value-row"><span class="stat-val va-mono" id="stat-avg">—</span><span class="stat-unit" id="stat-avg-unit">Mbps</span></div>
+          </button>
+          <button class="stat-cell" type="button" id="stat-cell-peak" title="点击跳到峰值位置">
+            <div class="stat-label-row"><span id="stat-label-peak">峰值码率</span></div>
+            <div class="stat-value-row"><span class="stat-val va-mono" id="stat-peak">—</span><span class="stat-unit">Mbps</span><span class="stat-inline-meta va-mono" id="stat-peak-time"></span></div>
+          </button>
+          <button class="stat-cell" type="button" id="stat-cell-min" title="最低非零视频桶码率（断档空桶单独计数，不拉低最小值）">
+            <div class="stat-label-row"><span>最低码率（不含断档）</span></div>
+            <div class="stat-value-row"><span class="stat-val va-mono" id="stat-min">—</span><span class="stat-unit">Mbps</span></div>
+          </button>
+          <button class="stat-cell" type="button" id="stat-cell-bytes" title="所选区间累计数据包字节数">
+            <div class="stat-label-row"><span>数据包总字节</span></div>
+            <div class="stat-value-row"><span class="stat-val va-mono" id="stat-bytes">—</span><span class="stat-unit" id="stat-bytes-unit">MB</span><span class="stat-inline-meta" id="stat-packet-count"></span></div>
+          </button>
+          <button class="stat-cell" type="button" id="stat-cell-duration" title="当前统计区间时长与关键帧数量">
+            <div class="stat-label-row"><span>统计区间时长</span></div>
+            <div class="stat-value-row"><span class="stat-val va-mono" id="stat-duration">—</span><span class="stat-unit">s</span><span class="stat-inline-meta" id="stat-kf-count"></span></div>
+          </button>
+        </div>
+      </main>
+
+      <aside class="inspector" aria-label="详情与峰值面板">
+        <div class="va-tabs inspector-tabs" role="tablist">
+          <button class="va-tab" type="button" role="tab" data-itab="detail" aria-selected="true">详情与区间</button>
+          <button class="va-tab" type="button" role="tab" data-itab="peaks" aria-selected="false">峰值分析</button>
+          <button class="va-tab" type="button" role="tab" data-itab="codec" aria-selected="false">编码参数</button>
+        </div>
+
+        <div class="inspector-body va-scroll">
+          <section id="ipanel-detail">
+            <div class="insp-group-head"><span>时间探针</span><span class="insp-group-hint" id="probe-hint">移到曲线上</span></div>
+            <div class="ledger-row"><span class="lk">时间桶起点</span><span class="lv va-mono" id="probe-time">—</span></div>
+            <div class="ledger-row"><span class="lk">视频码率</span><span class="lv va-mono" id="probe-video">—</span></div>
+            <div class="ledger-row"><span class="lk">音频码率</span><span class="lv va-mono" id="probe-audio">—</span></div>
+            <div class="ledger-row"><span class="lk">所选流合计</span><span class="lv va-mono" id="probe-total">—</span></div>
+            <div class="ledger-row"><span class="lk">桶内视频字节</span><span class="lv va-mono" id="probe-size">—</span></div>
+            <div class="ledger-row"><span class="lk">关键帧标记</span><span class="lv" id="probe-flag">—</span></div>
+
+            <div class="insp-group-head"><span>区间统计</span><span class="va-badge" id="sel-state-badge">全片</span></div>
+            <div class="ledger-row"><span class="lk">区间时长</span><span class="lv va-mono" id="sel-duration">—</span></div>
+            <div class="ledger-row"><span class="lk">视频包均值</span><span class="lv va-mono is-emphasis" id="sel-video-avg">—</span></div>
+            <div class="ledger-row"><span class="lk">音频包均值</span><span class="lv va-mono" id="sel-audio-avg">—</span></div>
+            <div class="ledger-row"><span class="lk">合计包均值</span><span class="lv va-mono is-emphasis" id="sel-total-avg">—</span></div>
+            <div class="ledger-row"><span class="lk">峰值（所选口径）</span><span class="lv va-mono" id="sel-peak">—</span></div>
+            <div class="ledger-row"><span class="lk">最低（不含断档）</span><span class="lv va-mono" id="sel-min">—</span></div>
+            <div class="ledger-row"><span class="lk">数据包总字节</span><span class="lv va-mono" id="sel-bytes">—</span></div>
+            <div class="ledger-row"><span class="lk">数据包总数</span><span class="lv va-mono" id="sel-packets">—</span></div>
+            <div class="ledger-row"><span class="lk">关键帧包数</span><span class="lv va-mono" id="sel-keyframes">—</span></div>
+            <div class="ledger-row"><span class="lk">平均 GOP 间隔</span><span class="lv va-mono" id="sel-gop">—</span></div>
+
+            <div class="insp-actions">
+              <button class="va-btn va-btn-sm" id="btn-inspect-clear" type="button">清除选区</button>
+              <button class="va-btn va-btn-sm" id="btn-inspect-export" type="button">导出 CSV</button>
+            </div>
+
+            <p class="insp-note">口径说明：桶码率 = 桶内包字节和 × 8 / 桶时长；桶均值不等于瞬时单帧码率。包扫描的 flags 只可靠标识关键帧 K，P/B 必须来自帧级 pict_type 扫描。容器均值含封装开销，已单独放在顶部信息条。</p>
+          </section>
+
+          <section id="ipanel-peaks" hidden>
+            <div class="peak-filter-row">
+              <div class="va-segmented" id="seg-peak-mode">
+                <button class="va-segmented__item" type="button" data-pmode="top" aria-pressed="true">Top 峰值</button>
+                <button class="va-segmented__item" type="button" data-pmode="jump" aria-pressed="false">突增位置</button>
+                <button class="va-segmented__item" type="button" data-pmode="fluct" aria-pressed="false">波动最剧</button>
+              </div>
+            </div>
+            <p class="panel-caption" id="peak-caption">当前可视窗口内排序 · 点击行定位并框选区间</p>
+            <div id="peak-list"></div>
+          </section>
+
+          <section id="ipanel-codec" hidden>
+            <div class="insp-group-head"><span>容器信息</span><span class="insp-group-hint" id="codec-mode-hint">示意</span></div>
+            <div class="ledger-row"><span class="lk">文件名</span><span class="lv va-mono" id="c-name">—</span></div>
+            <div class="ledger-row"><span class="lk">文件大小</span><span class="lv va-mono" id="c-size">—</span></div>
+            <div class="ledger-row"><span class="lk">容器格式</span><span class="lv" id="c-format">—</span></div>
+            <div class="ledger-row"><span class="lk">容器均值码率</span><span class="lv va-mono" id="c-br">—</span></div>
+            <div class="ledger-row"><span class="lk">时长</span><span class="lv va-mono" id="c-duration">—</span></div>
+
+            <div class="insp-group-head"><span>视频流 V:0</span><span class="insp-group-hint">主视频流</span></div>
+            <div class="ledger-row"><span class="lk">编码</span><span class="lv" id="c-v-codec">—</span></div>
+            <div class="ledger-row"><span class="lk">分辨率</span><span class="lv va-mono" id="c-v-res">—</span></div>
+            <div class="ledger-row"><span class="lk">帧率</span><span class="lv va-mono" id="c-v-fps">—</span></div>
+            <div class="ledger-row"><span class="lk">像素格式</span><span class="lv va-mono" id="c-v-pix">—</span></div>
+            <div class="ledger-row"><span class="lk">色彩信息</span><span class="lv" id="c-v-color">—</span></div>
+            <div class="ledger-row"><span class="lk">平均 GOP</span><span class="lv va-mono" id="c-v-gop">—</span></div>
+
+            <div class="insp-group-head"><span>音频流 A:0</span><span class="insp-group-hint">主音轨</span></div>
+            <div class="ledger-row"><span class="lk">编码</span><span class="lv" id="c-a-codec">—</span></div>
+            <div class="ledger-row"><span class="lk">码率</span><span class="lv va-mono" id="c-a-br">—</span></div>
+            <div class="ledger-row"><span class="lk">采样率</span><span class="lv va-mono" id="c-a-sr">—</span></div>
+            <div class="ledger-row"><span class="lk">声道</span><span class="lv" id="c-a-ch">—</span></div>
+            <p class="insp-note">字段缺失时不伪造：真实 FFprobe 未给出的色彩空间、位深或 HDR 元数据将显示“未标注”。</p>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="va-dot va-dot--ok" id="status-dot"></span>
+        <span id="status-text">就绪 · 设计示意数据（未调用 FFprobe）</span>
+        <div class="status-progress" id="status-progress-wrap" hidden>
+          <div class="va-progress"><div class="va-progress__bar" id="status-progress-bar"></div></div>
+          <span class="va-mono" id="status-progress-pct">0%</span>
+          <button class="va-btn va-btn-sm va-btn-ghost" id="btn-cancel-task" type="button">取消</button>
+        </div>
+      </div>
+      <div class="status-center" id="status-center">滚轮缩放 · 左键框选 · 中键或 Space+左键平移 · 拖入真实文件仅读基础信息</div>
+      <button class="status-ffmpeg-btn" type="button" id="btn-status-ffmpeg">
+        <span class="va-dot va-dot--ok" id="status-ff-dot"></span>
+        <span id="status-ff-label">FFmpeg 环境：就绪（示意）</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- FFmpeg management modal -->
+  <div class="va-modal-backdrop" id="modal-ffmpeg" hidden>
+    <div class="va-modal va-modal--lg" role="dialog" aria-modal="true" aria-labelledby="ffmpeg-modal-title">
+      <div class="va-modal__header">
+        <h2 class="va-modal__title" id="ffmpeg-modal-title">FFmpeg 独立运行环境</h2>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="va-badge va-badge--info">UI 状态机演示 · 未联网</span>
+          <button class="va-btn va-btn-ghost va-icon-btn" type="button" data-close-modal aria-label="关闭">×</button>
+        </div>
+      </div>
+      <div class="va-modal__body">
+        <div class="ff-summary">
+          <div>
+            <div class="ff-headline"><span class="va-dot va-dot--ok" id="ff-head-dot"></span><span id="ff-headline">独立环境已就绪</span></div>
+            <div class="ff-subline" id="ff-version-line">示意版本字符串：release-full · 正式版从官方发布页动态解析并记录于 version.json</div>
+          </div>
+          <div class="va-segmented" id="seg-ffmpeg-scenario" title="预览界面状态切换">
+            <button class="va-segmented__item" type="button" data-ffs="ready" aria-pressed="true">就绪</button>
+            <button class="va-segmented__item" type="button" data-ffs="downloading" aria-pressed="false">下载中</button>
+            <button class="va-segmented__item" type="button" data-ffs="verify-fail" aria-pressed="false">校验失败</button>
+            <button class="va-segmented__item" type="button" data-ffs="missing" aria-pressed="false">未安装</button>
+          </div>
+        </div>
+
+        <div class="ff-paths">
+          <div class="ledger-row"><span class="lk">运行目录</span><span class="lv va-mono">…/VideoAnalyzer/data/ffmpeg/（示意相对结构）</span></div>
+          <div class="ledger-row"><span class="lk">可信来源</span><span class="lv">ffmpeg.org/download.html → gyan.dev Release Full Static</span></div>
+          <div class="ledger-row"><span class="lk">系统边界</span><span class="lv">不改 PATH · 不修改已有 FFmpeg · 校验前不执行</span></div>
+        </div>
+
+        <div class="ff-stage" id="ff-stage-1">
+          <div class="ff-stage-head"><div class="ff-stage-title"><span class="ff-stage-index">01</span>下载构建包</div><span class="va-badge" id="ff-s1-badge">未开始</span></div>
+          <div class="va-progress" id="ff-s1-progress"><div class="va-progress__bar"></div></div>
+          <div class="ff-stage-info"><span id="ff-s1-left">等待开始</span><span class="va-mono" id="ff-s1-right">—</span></div>
+        </div>
+        <div class="ff-stage" id="ff-stage-2">
+          <div class="ff-stage-head"><div class="ff-stage-title"><span class="ff-stage-index">02</span>SHA256 完整性校验</div><span class="va-badge" id="ff-s2-badge">未开始</span></div>
+          <div class="va-progress" id="ff-s2-progress"><div class="va-progress__bar"></div></div>
+          <div class="ff-stage-info"><span id="ff-s2-left">哈希来自官方发布方页面，非程序内写死</span><span class="va-mono" id="ff-s2-right">—</span></div>
+        </div>
+        <div class="ff-stage" id="ff-stage-3">
+          <div class="ff-stage-head"><div class="ff-stage-title"><span class="ff-stage-index">03</span>安全解压</div><span class="va-badge" id="ff-s3-badge">未开始</span></div>
+          <div class="va-progress" id="ff-s3-progress"><div class="va-progress__bar"></div></div>
+          <div class="ff-stage-info"><span id="ff-s3-left">逐条检查相对路径，拒绝路径穿越与链接逃逸</span><span class="va-mono" id="ff-s3-right">—</span></div>
+        </div>
+        <div class="ff-stage" id="ff-stage-4">
+          <div class="ff-stage-head"><div class="ff-stage-title"><span class="ff-stage-index">04</span>二进制与功能验证</div><span class="va-badge" id="ff-s4-badge">未开始</span></div>
+          <div class="va-progress" id="ff-s4-progress"><div class="va-progress__bar"></div></div>
+          <div class="ff-stage-info"><span id="ff-s4-left">检查 ffmpeg.exe / ffprobe.exe · -version · 基本功能测试</span><span class="va-mono" id="ff-s4-right">—</span></div>
+        </div>
+      </div>
+      <div class="va-modal__footer">
+        <span class="modal-footer-left">SHA256 未通过前，解压和执行保持锁定。</span>
+        <button class="va-btn va-btn-danger-outline" id="ff-btn-cancel" type="button" disabled>取消任务</button>
+        <button class="va-btn" type="button" data-close-modal>关闭</button>
+        <button class="va-btn va-btn-primary" id="ff-btn-action" type="button">检查更新</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Open video modal -->
+  <div class="va-modal-backdrop" id="modal-open" hidden>
+    <div class="va-modal" role="dialog" aria-modal="true" aria-labelledby="open-modal-title">
+      <div class="va-modal__header">
+        <h2 class="va-modal__title" id="open-modal-title">打开视频文件</h2>
+        <button class="va-btn va-btn-ghost va-icon-btn" type="button" data-close-modal aria-label="关闭">×</button>
+      </div>
+      <div class="va-modal__body">
+        <div class="drop-target">
+          <h3>拖入视频文件，或从本机选择</h3>
+          <p>MP4 · MKV · MOV · WebM · AVI · TS · M4V</p>
+          <button class="va-btn va-btn-primary" type="button" id="btn-pick-native">从本机选择视频…</button>
+          <input type="file" id="input-file" hidden accept=".mp4,.mkv,.mov,.webm,.avi,.ts,.m4v,video/*" />
+        </div>
+        <p class="modal-note">诚实性约束：本预览只读取真实文件名与字节大小，未连接 Rust / FFprobe。因此若选择真实文件，编码、帧率、码率均显示“待后端分析”，不会把示意曲线贴到你的文件上。</p>
+        <div class="insp-group-head" style="margin-top:16px"><span>或载入一组示意样本（仅视觉评审）</span><span class="insp-group-hint">固定种子</span></div>
+        <div class="sample-pick-list" id="sample-pick-list"></div>
+      </div>
+      <div class="va-modal__footer">
+        <button class="va-btn" type="button" data-close-modal>取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV export preview modal (never writes to disk automatically) -->
+  <div class="va-modal-backdrop" id="modal-export" hidden>
+    <div class="va-modal va-modal--lg" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="va-modal__header">
+        <h2 class="va-modal__title" id="export-modal-title">导出码率数据 — CSV 预览</h2>
+        <button class="va-btn va-btn-ghost va-icon-btn" type="button" data-close-modal aria-label="关闭">×</button>
+      </div>
+      <div class="va-modal__body">
+        <div class="modal-note" style="margin-top:0" id="export-summary">—</div>
+        <pre class="csv-preview va-scroll" id="csv-preview"></pre>
+      </div>
+      <div class="va-modal__footer">
+        <span class="modal-footer-left">预览不自动下载到磁盘，避免未经确认写入 Downloads。</span>
+        <button class="va-btn" id="btn-copy-csv" type="button">复制 CSV 文本</button>
+        <button class="va-btn va-btn-primary" type="button" data-close-modal>完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts modal -->
+  <div class="va-modal-backdrop" id="modal-shortcuts" hidden>
+    <div class="va-modal" role="dialog" aria-modal="true" aria-labelledby="sc-modal-title">
+      <div class="va-modal__header">
+        <h2 class="va-modal__title" id="sc-modal-title">键盘与鼠标操作</h2>
+        <button class="va-btn va-btn-ghost va-icon-btn" type="button" data-close-modal aria-label="关闭">×</button>
+      </div>
+      <div class="va-modal__body">
+        <table class="va-table shortcut-table">
+          <tbody>
+            <tr><td><span class="va-kbd">Ctrl+O</span></td><td>打开视频文件</td></tr>
+            <tr><td><span class="va-kbd">F5 / Ctrl+R</span></td><td>重新加载并模拟异步分析（可取消）</td></tr>
+            <tr><td><span class="va-kbd">V / A / T</span></td><td>切换视频 / 音频 / 合计曲线</td></tr>
+            <tr><td><span class="va-kbd">滚轮</span> / <span class="va-kbd">Shift+滚轮</span></td><td>以光标为中心缩放 / 横向平移</td></tr>
+            <tr><td><span class="va-kbd">左键拖动</span></td><td>框选时间区间并计算精确桶区间均值</td></tr>
+            <tr><td><span class="va-kbd">中键 / Space+左键</span></td><td>平移时间轴</td></tr>
+            <tr><td><span class="va-kbd">P</span> / <span class="va-kbd">[ ]</span></td><td>跳到最大峰值 / 上一个 / 下一个峰值</td></tr>
+            <tr><td><span class="va-kbd">← / →</span></td><td>逐桶移动时间探针（Shift 加速）</td></tr>
+            <tr><td><span class="va-kbd">R / 双击</span></td><td>复位全片时间轴</td></tr>
+            <tr><td><span class="va-kbd">Esc</span></td><td>关闭菜单/弹窗或清除选区</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="va-modal__footer"><button class="va-btn va-btn-primary" type="button" data-close-modal>知道了</button></div>
+    </div>
+  </div>
+
+  <!-- About / provenance modal -->
+  <div class="va-modal-backdrop" id="modal-about" hidden>
+    <div class="va-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+      <div class="va-modal__header">
+        <h2 class="va-modal__title" id="about-modal-title">设计来源与第三方组件</h2>
+        <button class="va-btn va-btn-ghost va-icon-btn" type="button" data-close-modal aria-label="关闭">×</button>
+      </div>
+      <div class="va-modal__body">
+        <div class="ledger-row"><span class="lk">Stringers 基底</span><span class="lv">flight-deck（DESIGN.md 含 Windows overrides）</span></div>
+        <div class="ledger-row"><span class="lk">图表引擎</span><span class="lv">Apache ECharts 6.1.0 · Apache-2.0（本地离线）</span></div>
+        <div class="ledger-row"><span class="lk">图标体系</span><span class="lv">Lucide 几何风格线性 SVG（ISC / MIT）</span></div>
+        <div class="ledger-row"><span class="lk">Token 来源</span><span class="lv va-mono">@video-analyzer/design-tokens v0.1.0</span></div>
+        <p class="modal-note">本 HTML 为第二阶段设计验证稿，不是可发行程序。所有示意曲线均明确标注；真实文件读取只显示浏览器可确认的文件名与大小。</p>
+      </div>
+      <div class="va-modal__footer"><button class="va-btn va-btn-primary" type="button" data-close-modal>关闭</button></div>
+    </div>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay" hidden>
+    <div class="drop-overlay-box">
+      <h2 style="margin:0 0 8px;font-size:20px">松开以导入视频文件</h2>
+      <p style="margin:0 0 4px;color:var(--va-color-text-secondary)">MP4 · MKV · MOV · WebM · AVI · TS · M4V</p>
+      <p style="margin:0;font-size:12px;color:var(--va-color-text-tertiary)">设计预览仅读取真实文件名与大小，不伪造码率结果</p>
+    </div>
+  </div>
+
+  <div class="va-toast" id="toast" hidden role="status"></div>
+
+  <script src="./vendor/echarts.min.js"></script>
+  <script src="./vendor/tokens.js"></script>
+  <script src="./icons.js"></script>
+  <script src="./demo-data.js"></script>
+  <script src="./chart-workbench.js"></script>
+  <script src="./ui-kit.js"></script>
+  <script src="./workbench.js"></script>
+</body>
+</html>
